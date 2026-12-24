@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手机预览 · 期末备考台</title>
+<style>
+*{box-sizing:border-box}
+html{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#192d4a;background:#edf2fa}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background-image:radial-gradient(#526b9119 .8px,transparent .9px);background-size:18px 18px}
+header{background:#fff;border-bottom:1px solid #dfe7f1;padding:0 clamp(18px,4vw,60px);display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}
+.brand,.controls,.tool,.size{display:flex;align-items:center;gap:9px}
+.brand{font-size:16px;font-weight:700;white-space:nowrap}
+.brand i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#2664df;color:#fff}
+.brand span{font-weight:400;margin-left:7px;padding-left:16px;color:#667994;border-left:1px solid #dce3ef;font-size:14px}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.brand svg{width:22px;height:22px}
+button,select{font:500 13px inherit;font-family:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid #dbe4f1;border-radius:10px;padding:0 12px;height:36px}
+.tool{gap:6px}
+.size{color:#506787;font-size:13px;margin-right:8px}
+.size select{color:#245bd3;background:#f3f7ff}
+button:hover{background:#eff5ff;border-color:#bdd1f9;color:#215bce}
+button:focus-visible,select:focus-visible{outline:2px solid #2463dc;outline-offset:2px}
+button:disabled{color:#9baac1;cursor:default;background:#fff;border-color:#edf1f7}
+main{min-height:0;flex:1;display:grid;place-items:center;padding:22px 0}
+#device{border:6px solid #20314b;box-sizing:content-box;width:min(var(--w,390px),calc(100vw - 28px));height:min(calc(100% - 12px),var(--h,844px));overflow:hidden;background:white;box-shadow:0 16px 46px #253f6626,0 2px 6px #26457117;border-radius:32px}
+iframe{display:block;width:100%;height:100%;border:0;background:#f5f7fb}
+@media(max-width:810px){.brand span,.size span,.tool span{display:none}.tool{width:36px;justify-content:center;padding:0}.controls{gap:6px}.size{margin:0}}
+@media(max-width:540px){header{min-height:44px;padding:0 10px}.brand{font-size:13px}.brand i,.size{display:none}main{padding:0;display:block}#device{width:100%;height:100%;border:0;border-radius:0}.tool{height:31px;width:36px;border:none}.controls{gap:3px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></i>期末备考台<span>手机预览</span></div>
+ <div class="controls">
+  <label class="size"><span>屏幕宽度</span><select id="width" aria-label="屏幕宽度"><option value="320">320 px</option><option value="360">360 px</option><option value="390" selected>390 px</option><option value="430">430 px</option></select></label>
+  <button id="prev" class="tool" aria-label="返回" title="返回"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回</span></button>
+  <button id="home" class="tool" aria-label="首页" title="首页"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg><span>首页</span></button>
+  <button id="reload" class="tool" aria-label="刷新预览" title="重新读取预览文件"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6"/></svg><span>刷新</span></button>
+ </div>
+</header>
+<main><div id="device"></div></main>
+<script>
+const pages=__PAGES__;
+const pdfData="__PDF__";
+const $=id=>document.getElementById(id);
+let frame,pdfURL;
+const trail=[];
+const origin='https://preview.invalid';
+function go(route,push=true){
+  const path=route.split('?')[0];
+  if(!Object.hasOwn(pages,path))return;
+  if(push&&trail.at(-1)!==route)trail.push(route);
+  history.replaceState(null,'','#'+route);
+  $('prev').disabled=false;
+  const next=document.createElement('iframe');
+  next.title='期末备考台手机界面';
+  next.allow='microphone; clipboard-write';
+  next.onload=()=>{
+    const doc=next.contentDocument;
+    if(!doc)return;
+    const sync=()=>{$('prev').disabled=trail.length<2&&!doc.querySelector('dialog[open],.course-switch[aria-expanded=true]')};
+    new MutationObserver(sync).observe(doc.documentElement,{attributes:true,subtree:true,attributeFilter:['open','aria-expanded']});
+    sync();
+    doc.addEventListener('click',e=>{
+      const a=e.target.closest('a[href]');
+      if(!a||a.hasAttribute('download')||e.defaultPrevented)return;
+      const href=a.getAttribute('href');
+      if(!href||href.startsWith('#'))return;
+      const link=new URL(href,origin+route);
+      if(link.origin!==origin)return;
+      e.preventDefault();
+      if(link.pathname.endsWith('military-reference.pdf')){
+        if(!pdfURL)pdfURL=URL.createObjectURL(new Blob([Uint8Array.from(atob(pdfData),c=>c.charCodeAt(0))],{type:'application/pdf'}));
+        window.open(pdfURL+link.hash,'_blank','noopener');
+      }else{
+        go(link.pathname.replace(/index\.html$/,'')+link.search);
+      }
+    });
+  };
+  next.srcdoc=pages[path].replaceAll('__VIEW_QUERY__',JSON.stringify(new URL(origin+route).search).replaceAll('<','%3C'));
+  $('device').replaceChildren(next);
+  frame=next;
+}
+$('prev').onclick=()=>{
+ const doc=frame.contentDocument;
+ const dialog=doc.querySelector('#library-panel[open]')||doc.querySelector('dialog[open]');
+ if(dialog){const close=dialog.querySelector('.dismiss');if(close)close.click();else dialog.close();return}
+ const open=doc.querySelector('.course-switch[aria-expanded=true]');
+ if(open){open.click();return}
+ if(trail.length>1){trail.pop();go(trail.at(-1),false)}
+};
+$('home').onclick=()=>go('/');
+$('reload').onclick=()=>location.reload();
+function size(){
+ const w=$('width').value;
+ $('device').style.setProperty('--w',w+'px');
+ $('device').style.setProperty('--h',({320:568,360:800,390:844,430:932})[w]+'px');
+ try{localStorage.setItem('preview.width',w)}catch{}
+}
+$('width').onchange=size;
+try{const w=localStorage.getItem('preview.width');if(['320','360','390','430'].includes(w))$('width').value=w}catch{}
+size();
+const start=location.hash.slice(1);
+go(Object.hasOwn(pages,start.split('?')[0])?start:'/');
+</script>
+</body></html>

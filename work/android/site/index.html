@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var _t = localStorage.getItem("portal_theme");
+      var _m = document.querySelector('meta[name="color-scheme"]');
+      if (_m) _m.content = (_t === "dark" || _t === "light") ? _t : "light dark";
+      if (_t === "dark" || _t === "light") document.documentElement.setAttribute("data-theme", _t);
+    } catch (e) {}
+  </script>
+  <meta name="theme-color" content="#1e3a5f" />
+  <title>我的科目 · 期末备考台</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <!-- 零外链 CDN，纯原生轻量响应式样式，支持浅色/深色自动与手动切换 -->
+  <link rel="stylesheet" href="./home.css">
+<link rel="stylesheet" href="./shared/settings.css" />
+<link rel="stylesheet" href="./shared/library.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></div>
+        <div class="brand-text">
+          <strong>期末备考台</strong>
+        </div>
+      </div>
+      <button type="button" class="theme-btn" id="portalThemeBtn" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">🌙</button>
+    </header>
+
+    <section class="hero">
+      <div><h1>我的科目</h1><p>选择栏目，开始练习</p></div>
+<svg class="books" viewBox="0 0 240 110" aria-hidden="true">
+<ellipse cx="124" cy="95" rx="104" ry="7" fill="#4384ff" opacity=".1"/>
+<g stroke="#3876ed" stroke-width="2" stroke-linejoin="round">
+<path fill="#accbff" d="M31 61l82-21 89 29v14l-85 17-86-26z"/>
+<path fill="white" d="M117 88l84-18v10l-84 17z"/>
+<path fill="#518cfb" d="M31 61l86 26v13L31 74z"/>
+<path fill="#3977f1" d="M40 54l75-24 89 22-79 28z"/>
+<path fill="#f8fbff" d="M44 53l72-25 84 17v7l-75 26-81-21z"/>
+<path fill="#dbeaff" d="M44 53l75-27q14-13 36-10l49 8-79 29q-12 4-14 18-9-7-24-10z"/>
+<path fill="#fff" d="M111 71Q99 26 43 25l73-20q38 1 61 29z"/>
+<path fill="#eaf3ff" d="M111 71q8-24 39-29l52-9-2 13-75 28z"/>
+<path fill="#3977f1" d="M149 65l12-4v21l-6-2-6 6z"/>
+<path fill="none" d="M85 24l36-10M97 29l32-9M25 24v16m-8-8h16M216 9v12m-6-6h12"/>
+</g></svg>
+    </section>
+
+    <main class="cards" aria-label="科目入口"></main>
+    <script src="./shared/drag.js"></script>
+    <script src="./shared/library.js"></script>
+    <script src="./shared/courses.js"></script>
+
+    
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------------------- 主题切换（与英语站点视觉保持一致） ----------------------
+      const THEME_KEY = "portal_theme";
+      const themeBtn = document.getElementById("portalThemeBtn");
+
+      function applyTheme(theme) {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const isSysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const dark = theme ? theme === "dark" : isSysDark;
+        if (meta) meta.content = (theme === "dark" || theme === "light") ? theme : "light dark";
+        if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
+        else document.documentElement.removeAttribute("data-theme");
+        themeBtn.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11z"/></svg>';
+        themeBtn.setAttribute("title", dark ? "切换为浅色模式" : "切换为深色模式");
+      }
+
+      // 优先读取手动选择，否则跟随系统深浅色偏好
+      let initialTheme = null;
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") initialTheme = saved;
+      } catch (e) {}
+      applyTheme(initialTheme);
+
+      themeBtn.addEventListener("click", function () {
+        let cur = null;
+        try { cur = localStorage.getItem(THEME_KEY); } catch (e) {}
+        const isSysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = (cur ? cur === "dark" : isSysDark) ? "light" : "dark";
+        const sysPref = isSysDark ? "dark" : "light";
+        try {
+          // 目标方案与系统一致时移除存储键，恢复跟随系统
+          if (next === sysPref) localStorage.removeItem(THEME_KEY);
+          else localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+        applyTheme(next === sysPref ? null : next);
+      });
+      window.addEventListener("storage", function (e) {
+        if (e.key === THEME_KEY) applyTheme(e.newValue);
+      });
+
+      // ---------------------- 安全读取英语口语本地进度 ----------------------
+      function loadEnglishStats() {
+        const pill = document.getElementById("eng-pill");
+        const note = document.getElementById("eng-stat");
+        try {
+          const raw = localStorage.getItem("oral_sprint_v1");
+          if (!raw) {
+            note.textContent = "尚无记录，点击开始首轮打卡";
+            return;
+          }
+          const data = JSON.parse(raw);
+          const readOk = data.readStatus
+            ? Object.values(data.readStatus).filter((v) => v === "ok").length
+            : 0;
+          const transOk = data.transStatus
+            ? Object.values(data.transStatus).filter((v) => v === "ok").length
+            : 0;
+          const totalOk = readOk + transOk;
+          pill.textContent = "已掌握 " + totalOk + "/110";
+          if (totalOk > 0) pill.classList.add("has-progress");
+          const best = data.stats && data.stats.mockBestScore != null
+            ? " · 最高模拟 " + data.stats.mockBestScore + " 分"
+            : "";
+          note.textContent = "朗读 " + readOk + "/50 · 翻译 " + transOk + "/60" + best;
+        } catch (e) {
+          note.textContent = "点击进入英语口语 30s 冲刺台";
+        }
+      }
+
+      // ---------------------- 安全读取英语笔试本地进度（优先 v2 动态版） ----------------------
+      function loadEnglishWrittenStats() {
+        const pill = document.getElementById("ew-pill");
+        const note = document.getElementById("ew-stat");
+        try {
+          const rawV2 = localStorage.getItem("english_written_v2");
+          if (rawV2) {
+            const d = JSON.parse(rawV2);
+            const hist = Array.isArray(d.examHistory) ? d.examHistory : [];
+            const scores = hist.filter((x) => x.phase === "finished" && typeof x.lastScore === "number").map((x) => x.lastScore);
+            const practiced = Number(d.practicedCount || 0);
+            if (scores.length) {
+              pill.textContent = "最高 " + Math.max.apply(null, scores) + " 分";
+              pill.classList.add("has-progress");
+            } else if (hist.length || practiced) {
+              pill.textContent = "已出 " + hist.length + " 卷";
+              pill.classList.add("has-progress");
+            }
+            note.textContent = "已出 " + hist.length + " 套卷 · 自由练已核对 " + practiced + " 题";
+            return;
+          }
+          note.textContent = "点击临时出新卷，或直达 6 大专项自由练";
+        } catch (e) {
+          note.textContent = "点击进入英语笔试动态考场";
+        }
+      }
+
+      // ---------------------- 安全读取 C 语言笔试本地进度（优先 v2 动态版） ----------------------
+      function loadCWrittenStats() {
+        const pill = document.getElementById("cw-pill");
+        const note = document.getElementById("cw-stat");
+        try {
+          const rawV2 = localStorage.getItem("c_written_v2");
+          if (rawV2) {
+            const d = JSON.parse(rawV2);
+            const hist = Array.isArray(d.examHistory) ? d.examHistory : [];
+            const scores = hist.filter((x) => x.phase === "finished" && typeof x.lastScore === "number").map((x) => x.lastScore);
+            const mastered = d.masteredIds ? Object.keys(d.masteredIds).length : 0;
+            const wrong = d.wrongIds ? Object.keys(d.wrongIds).length : 0;
+            if (scores.length) {
+              pill.textContent = "最高 " + Math.max.apply(null, scores) + " 分";
+              pill.classList.add("has-progress");
+            } else if (hist.length || mastered) {
+              pill.textContent = "已出 " + hist.length + " 卷";
+              pill.classList.add("has-progress");
+            }
+            note.textContent = "已出 " + hist.length + " 套 · 已掌握 " + mastered + " · 错题 " + wrong;
+            return;
+          }
+          note.textContent = "点击临时出新卷，或自由练/错题强化";
+        } catch (e) {
+          note.textContent = "点击进入 C 语言笔试动态考场";
+        }
+      }
+
+      // ---------------------- 安全读取大学生心理健康本地进度 ----------------------
+      function loadPsychologyStats() {
+        const pill = document.getElementById("psy-pill");
+        const note = document.getElementById("psy-stat");
+        try {
+          const raw = localStorage.getItem("psychology_exam_v2");
+          if (!raw) {
+            note.textContent = "随机 100 分卷 · 卷 A/B · 10 章原卷直达";
+            return;
+          }
+          const data = JSON.parse(raw);
+          const sessions = data.sessions || {};
+          const scores = ["random", "paperA", "paperB"]
+            .map((k) => sessions[k] && sessions[k].bestScore)
+            .filter((v) => typeof v === "number");
+          const chDone = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            .filter((n) => sessions["ch" + n] && typeof sessions["ch" + n].bestScore === "number").length;
+          const wrongCount = Array.isArray(data.wrongIds) ? data.wrongIds.length : 0;
+          const customCount = Array.isArray(data.customQuestions) ? data.customQuestions.length : 0;
+          if (scores.length) {
+            const best = Math.max.apply(null, scores);
+            pill.textContent = "最高 " + best + " 分";
+            pill.classList.add("has-progress");
+            note.textContent = "综合 " + scores.length + " 套 · 原卷 " + chDone + "/10 章 · 错题 " + wrongCount + " 题" + (customCount ? " · 自定义 " + customCount : "");
+          } else if (chDone || wrongCount || customCount) {
+            pill.textContent = "原卷 " + chDone + "/10 章";
+            if (chDone > 0) pill.classList.add("has-progress");
+            note.textContent = "已完原卷 " + chDone + "/10 章 · 错题 " + wrongCount + " 题" + (customCount ? " · 自定义 " + customCount : "");
+          } else {
+            note.textContent = "随机 100 分卷 · 卷 A/B · 10 章原卷直达";
+          }
+        } catch (e) {
+          note.textContent = "点击进入大学生心理健康模拟考场";
+        }
+      }
+
+      // ---------------------- 安全读取大学生思想文化素养本地进度 ----------------------
+      function loadCultureStats() {
+        const pill = document.getElementById("culture-pill");
+        const note = document.getElementById("culture-stat");
+        try {
+          const raw = localStorage.getItem("culture_sprint_v1");
+          if (!raw) {
+            pill.textContent = "567 道题";
+            pill.classList.remove("has-progress");
+            note.textContent = "尚无记录，支持专项刷题与 80 分模考";
+            return;
+          }
+          const data = JSON.parse(raw);
+          const ansObj = data && data.answers && typeof data.answers === "object" ? data.answers : {};
+          const done = data && data.stats && typeof data.stats.done === "number" ? data.stats.done : Object.keys(ansObj).length;
+          const ok = data && data.stats && typeof data.stats.ok === "number" ? data.stats.ok : Object.values(ansObj).filter((v) => v && v.ok).length;
+          const wrong = data && data.stats && typeof data.stats.wrong === "number" ? data.stats.wrong : Object.values(ansObj).filter((v) => v && !v.ok).length;
+          pill.textContent = done > 0 ? "已练 " + done + "/567" : "567 道题";
+          pill.classList.toggle("has-progress", done > 0);
+          note.textContent = done > 0
+            ? "已掌握 " + ok + " 题 · 待巩固 " + wrong + " 道"
+            : "尚无记录，支持专项刷题与 80 分模考";
+        } catch (e) {
+          pill.textContent = "567 道题";
+          note.textContent = "点击进入大学生思想文化素养冲刺台";
+        }
+      }
+
+      // ---------------------- 安全读取军事理论速查收藏与校对记录 ----------------------
+      function loadMilitaryStats() {
+        const pill = document.getElementById("mil-pill");
+        const note = document.getElementById("mil-stat");
+        try {
+          let bmCount = 0;
+          const rawBm = localStorage.getItem("mil-search-bm-v1");
+          if (rawBm) {
+            const arr = JSON.parse(rawBm);
+            if (Array.isArray(arr)) bmCount = arr.length;
+          }
+          let revCount = 0;
+          const rawRev = localStorage.getItem("military_sprint_v1");
+          if (rawRev) {
+            const m = JSON.parse(rawRev);
+            if (m && m.overrides && typeof m.overrides === "object") {
+              revCount = Object.keys(m.overrides).length;
+            }
+          }
+          if (bmCount > 0 || revCount > 0) {
+            pill.textContent = "收藏 " + bmCount + " · 校对 " + revCount;
+            pill.classList.add("has-progress");
+            note.textContent = "共 234 题速查 · 含 75 道待核对题";
+          } else {
+            pill.textContent = "234 题速查";
+            pill.classList.remove("has-progress");
+            note.textContent = "含 75 道待核对题，支持本地收藏与校对";
+          }
+        } catch (e) {
+          pill.textContent = "234 题速查";
+          note.textContent = "含 75 道待核对题，支持本地收藏与校对";
+        }
+      }
+
+      // ---------------------- 安全读取高等数学本地进度 ----------------------
+      function loadMathStats() {
+        const pill = document.getElementById("math-pill");
+        const note = document.getElementById("math-stat");
+        try {
+          const raw = localStorage.getItem("math_exam_v1");
+          if (!raw) {
+            note.textContent = "纯随机 100 分卷 · 6 章自由刷题 · 公式速查";
+            return;
+          }
+          const d = JSON.parse(raw);
+          const hist = Array.isArray(d.examHistory) ? d.examHistory : [];
+          const scores = hist
+            .filter((x) => x.phase === "finished" && typeof x.lastScore === "number")
+            .map((x) => x.lastScore);
+          const wrongCount = d.wrongIds ? Object.keys(d.wrongIds).length : 0;
+          if (scores.length) {
+            pill.textContent = "最高 " + Math.max.apply(null, scores) + " 分";
+            pill.classList.add("has-progress");
+          } else if (hist.length) {
+            pill.textContent = "已出 " + hist.length + " 卷";
+            pill.classList.add("has-progress");
+          }
+          note.textContent = "已出 " + hist.length + " 套卷 · 错题 " + wrongCount + " 题";
+        } catch (e) {
+          note.textContent = "点击进入高等数学纯随机考场";
+        }
+      }
+
+      function refreshAllStats() {
+        loadEnglishStats();
+        loadEnglishWrittenStats();
+        loadCWrittenStats();
+        loadPsychologyStats();
+        loadCultureStats();
+        loadMilitaryStats();
+        loadMathStats();
+        window.dispatchEvent(new Event('subject-stats-ready'));
+      }
+
+      refreshAllStats();
+      // 浏览器后退或 bfcache 恢复时即时刷新科目卡片状态
+      window.addEventListener("pageshow", refreshAllStats);
+
+    })();
+  </script>
+<script src="./shared/settings.js"></script>
+</body>
+</html>

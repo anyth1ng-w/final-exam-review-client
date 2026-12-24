@@ -1,4 +1,8 @@
-__pycache__/
-*.py[cod]
-.DS_Store
-Thumbs.db
+*.p12
+signing.pass
+*.idsig
+work/android/*.apk
+work/android/classes/
+work/android/dex/
+work/android/*.jar
+work/android/*.zip

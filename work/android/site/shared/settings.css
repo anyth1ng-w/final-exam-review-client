@@ -1,0 +1,84 @@
+html body button#desk-settings {
+  display:inline-grid; place-items:center; flex:none; height:38px;width:38px;
+  border-radius:11px;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:0;cursor:pointer
+}
+#desk-settings svg,#desk-panel svg{display:block;width:auto;height:auto;pointer-events:none}
+#desk-settings svg{width:21px;height:21px}
+html body button#desk-settings:hover{color:var(--blue);background:var(--pale)}
+html:has(#desk-panel[open]){overflow:hidden}
+dialog#desk-panel{
+  --ds-accent:var(--tone,var(--blue));box-sizing:border-box;position:fixed;inset:0;margin:auto;
+  color:var(--ink);background:var(--paper);border:1px solid var(--line);
+  width:min(400px,92vw);height:fit-content;max-width:none;max-height:90vh;max-height:90dvh;
+  padding:22px;overflow:auto;overscroll-behavior:contain;border-radius:23px;
+  box-shadow:0 20px 70px #0b1d3b30;font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;text-align:left
+}
+#desk-panel:not([open]){display:none}
+#desk-panel::backdrop{background:#0c204760;backdrop-filter:blur(5px)}
+#desk-panel button{display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;gap:6px;font:inherit;font-weight:600;background:transparent;padding:0;color:inherit;min-width:0}
+#desk-panel button:focus-visible,#desk-settings:focus-visible,#desk-rate:focus-visible{outline:2px solid var(--ds-accent,var(--blue));outline-offset:2px}
+#desk-panel :is(.ds-head,.ds-speed,.ds-ends,.ds-sample){display:flex;align-items:center;justify-content:space-between}
+#desk-title{font-size:21px;line-height:1.4;color:inherit;margin:0}
+#desk-panel .dismiss{width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--sub)}
+#desk-panel .ds-title{font-size:15px;font-weight:650;margin:0;color:var(--ink)}
+#desk-panel .ds-head{margin-bottom:21px}
+#desk-panel .ds-mode{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#desk-panel .ds-mode button{padding:12px 0 10px;border:1px solid var(--line);border-radius:13px;background:var(--bg);font-size:13px;color:var(--sub);flex-direction:column}
+#desk-panel .ds-mode button[aria-pressed=true]{color:var(--ds-accent);background:var(--pale);border-color:var(--ds-accent)}
+#desk-panel .ds-speed{margin:21px 0 3px;border-top:1px solid var(--line);padding-top:18px}
+#desk-value{color:var(--ds-accent);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;background:var(--pale);padding:3px 10px;border-radius:9px}
+#desk-panel #desk-rate{appearance:none;display:block;width:100%;height:36px;padding:0;margin:0;border:none;cursor:pointer;box-shadow:none;accent-color:var(--ds-accent);background:transparent}
+#desk-rate::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,var(--ds-accent) var(--amount),var(--line) var(--amount))}
+#desk-rate::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border:3px solid white;border-radius:50%;background:#2868e8;box-shadow:0 1px 6px #1439764d;margin-top:-7.5px}
+#desk-rate::-moz-range-track{background:var(--line);height:6px;border-radius:10px}
+#desk-rate::-moz-range-progress{background:var(--ds-accent);height:6px;border-radius:10px}
+#desk-rate::-moz-range-thumb{width:17px;height:17px;border:3px solid white;border-radius:50%;background:#2868e8}
+#desk-panel .ds-ends{font-size:12px;color:var(--sub)}
+#desk-panel :is(#desk-normal,#desk-replay){color:var(--ds-accent);font-size:13px;min-height:32px}
+#desk-panel .ds-sample{margin-top:12px;gap:12px;background:var(--bg);border-radius:14px;padding:14px 16px;overflow:hidden}
+#desk-panel .ds-mini{display:flex;gap:8px}
+#desk-panel .ds-mini i{width:clamp(36px,12vw,50px);height:38px;display:block;border-radius:8px;background:var(--paper);box-shadow:0 2px 6px #1a417312;border:1px solid var(--line);padding:6px}
+#desk-panel .ds-mini i:before,#desk-panel .ds-mini i:after{content:"";display:block;background:var(--ds-accent);width:11px;height:11px;border-radius:3px}
+#desk-panel .ds-mini i:after{width:80%;height:4px;opacity:.33;margin-top:6px}
+#desk-panel #desk-done{width:100%;margin-top:20px;height:44px;border-radius:12px;background:#2563df;color:white;font-size:15px}
+#desk-panel #desk-replay:disabled{opacity:.5;cursor:default}
+#desk-notice:not(:empty){font-size:12px;margin-top:10px;color:var(--sub)}
+@media(max-width:480px){html body button#desk-settings{width:35px;height:35px}}
+@media(max-width:355px),(max-height:570px){dialog#desk-panel{padding:16px}#desk-panel .ds-head{margin-bottom:12px}#desk-panel .ds-speed{margin-top:12px;padding-top:13px}#desk-panel #desk-done{margin-top:12px}}
+@media(prefers-reduced-motion:no-preference){
+ #desk-panel[open]{animation:desk-enter .23s cubic-bezier(.2,.7,.3,1)}
+ @keyframes desk-enter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+}
+@media print{#desk-settings,#desk-panel{display:none!important}}
+[data-course=military] .bar .actions{flex:none;flex-wrap:nowrap;margin-left:auto}
+@media(max-width:380px){
+ [data-course=military] .bar .title-row{font-size:12px;letter-spacing:0;gap:6px}
+ [data-course=military] .bar .title-row .logo{display:none}
+}
+
+#desk-panel .ds-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk-panel .ds-layout button{flex-direction:row;gap:7px;padding:12px 3px}
+#desk-panel .ds-layout svg{width:18px;height:18px;flex:none}
+#desk-panel .ds-layout-info{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;min-height:34px;margin:3px 0 15px;padding-bottom:9px;color:var(--sub);border-bottom:1px solid var(--line)}
+#desk-panel #desk-manage{min-height:32px;white-space:nowrap;color:var(--ds-accent)}
+#desk-panel #desk-manage[hidden]{display:none}
+#desk-panel #desk-layout-info{padding-block:7px}
+@media(max-height:710px){
+ dialog#desk-panel{padding:16px;max-height:94dvh}
+ #desk-panel .ds-mode{margin-top:7px;gap:6px}
+ #desk-panel .ds-mode button{padding-block:9px}
+ #desk-panel .ds-head,#desk-panel .ds-layout-info{margin-bottom:10px}
+ #desk-panel .ds-layout-info{padding-bottom:4px}
+ #desk-panel .ds-speed{margin-top:12px;padding-top:10px}
+ #desk-panel .ds-sample{margin-top:6px;padding:9px 12px}
+ #desk-panel #desk-done{margin-top:12px}
+}
+@media(max-height:550px){
+ dialog#desk-panel{padding-block:12px}
+ #desk-panel .ds-sample{padding-block:5px;margin-top:1px}
+ #desk-panel .ds-speed{margin-top:6px;padding-top:7px}
+ #desk-panel #desk-done{margin-top:8px}
+ #desk-panel .ds-mode button{padding-block:7px;gap:4px}
+ #desk-panel .ds-layout-info{margin-bottom:7px}
+}
+
