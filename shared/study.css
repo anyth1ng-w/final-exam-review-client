@@ -1,0 +1,220 @@
+/* Shared screen palette. Each course keeps its own print styles and grading colours. */
+html:root[data-course] {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f7fb,#101723);
+  --paper: light-dark(#fff,#192436);
+  --ink: light-dark(#162641,#edf4ff);
+  --sub: light-dark(#586981,#afbed3);
+  --line: light-dark(#e4eaf2,#2b3a50);
+  --tone: light-dark(#2563df,#8ab6ff);
+  --pale: light-dark(#edf4ff,#213859);
+  --edge: light-dark(#bfd6fc,#355685);
+  --fill: #2563df;
+  --surface:var(--paper); --card:var(--paper); --panel:var(--paper);
+  --surface-soft:var(--bg); --surface-tint:var(--bg); --bg-accent:var(--bg);
+  --border:var(--line); --text:var(--ink); --ink-muted:var(--sub); --faint:var(--sub); --muted:var(--sub);
+  --brand:var(--tone); --primary:var(--tone); --accent:var(--tone); --accent-dark:var(--tone);
+  --brand-hover:#194fc0; --primary-hover:#194fc0;
+  --brand-soft:var(--pale); --brand-line:var(--edge); --primary-soft:var(--pale);
+  --culture-accent:var(--tone); --culture-soft:var(--pale); --culture-line:var(--edge);
+  --blue:var(--tone); --soft:var(--pale); --teal:var(--tone); --teal-soft:var(--pale);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 4px 14px #20376506; --shadow-sm:0 2px 8px #20376508;
+  --font-ui:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+html:root[data-course][data-theme=light]{color-scheme:light}
+html:root[data-course][data-theme=dark]{color-scheme:dark}
+html body{background:var(--bg);color:var(--ink);font-family:var(--font-ui)}
+button,select,input[type=checkbox],input[type=radio]{accent-color:var(--tone)}
+button,a{touch-action:manipulation}
+:is(button,a,input,select,textarea):focus-visible {outline:2px solid var(--tone);outline-offset:2px}
+.ui-symbol,.brand-badge svg,#themeToggleBtn svg,.topbar .logo svg,#codeTheme svg{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;pointer-events:none}
+html[data-course] .topbar,.portal-bar{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none}
+html .portal-bar-inner,html .header-inner,html .topbar-inner,html .page-wrap,html main.container{max-width:1160px}
+html .portal-bar-inner {padding:8px 20px}
+:is(.portal-links,.portal-bar-links,.site-links){display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+html :is(.portal-chip,.site-link){
+ display:inline-flex;align-items:center;flex:none;gap:6px;padding:7px 12px;min-height:34px;
+ font:600 13px/1.4 var(--font-ui);background:none;border:0;color:var(--sub);border-radius:10px;
+}
+:is(.portal-chip,.site-link) svg{width:16px;height:16px}
+html :is(.portal-chip,.site-link):is(:hover,[aria-current=page],:focus-visible){color:var(--tone);background:var(--pale)}
+html :is(.portal-chip,.site-link):first-child{color:var(--tone)}
+html[data-course] .brand-badge,html[data-course] .logo{border:none;border-radius:12px;background:var(--fill);color:white}
+.brand-badge svg{width:23px;height:23px}
+html :is(.theme-btn,#themeToggleBtn,#theme,#codeTheme){color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;cursor:pointer}
+html :is(.theme-btn,#themeToggleBtn,#theme,#codeTheme):hover{background:var(--pale);color:var(--tone)}
+#themeToggleBtn svg,#codeTheme svg{width:19px;height:19px}
+html[data-course] .btn-primary,html[data-course] .hero .start,html[data-course] #heroStartMockBtn,html[data-course] .opt-btn.selected:not(.wrong,.correct) .opt-key,html[data-course] .sg-btn.active,html[data-course] .dlg-tab.active{color:#fff!important;background:var(--fill)!important;border-color:transparent}
+html[data-course] .btn-primary:hover:not(:disabled),html[data-course] .hero .start:hover,html[data-course] #heroStartMockBtn:hover{background:#194fc0!important}
+html .btn {border-radius:11px}
+html :is(.hub-card,.card,.stage-card,.start-card,.result-card){border-radius:18px;box-shadow:var(--shadow)}
+html .hub-card.primary-card{border:1px solid var(--line)}
+html .hub-card .hub-icon{color:var(--tone);background:var(--pale);border:0;border-radius:13px}
+.hub-icon svg{width:24px;height:24px}
+.tool-icon svg{color:var(--tone)}
+.hero h1{letter-spacing:.01em}
+@media(min-width:900px){
+  html .header-inner,html .topbar-inner{padding:14px 20px}
+  html main.page-wrap,html main.container{padding:28px 20px 52px}
+  .hero h1 {font-size:30px}
+  html .hub-card{padding:24px;gap:17px}
+}
+@media(max-width:700px){
+ html .portal-bar-inner{padding:5px 10px}
+ html :is(.portal-chip,.site-link){padding:6px 9px;gap:5px}
+ html :is(.hub-card,.card,.stage-card,.start-card){border-radius:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :is(a,button,.stage-card,.hub-card){transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s}
+}
+/* Oral practice and culture */
+html .hero.card{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+html .hero.card p,html .hero .stat-box .stat-label{color:var(--sub)}
+html .hero .stat-box{background:var(--bg);border:1px solid var(--line);border-radius:13px}
+.hero .stat-num,.hero .kicker{color:var(--tone)}
+html .hero .alt{background:var(--pale);color:var(--tone);border:1px solid var(--edge)}
+html .hero .alt:hover{background:var(--bg)}
+[data-course=culture] .hero .art {filter:grayscale(1) sepia(1) saturate(4) hue-rotate(178deg);opacity:.85}
+html .nav-tab.is-active{background:var(--pale);box-shadow:none}
+[data-course=english] .nav-tab svg{margin-right:3px}
+[data-course=english] .mnav-icon svg{width:20px;height:20px}
+/* Search */
+html[data-course=military] .wrap{max-width:1120px;width:min(92%,1120px)}
+html header.hero{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}
+header.hero .art{opacity:.07;filter:brightness(.45) saturate(2)}
+header.hero .title-row,header.hero .examples{color:var(--sub)}
+header.hero .examples button{color:var(--tone);border-color:var(--edge)}
+header.hero .examples button:hover{color:var(--ink)}
+html header.hero .bar button{background:var(--paper);border-color:var(--line);color:var(--ink)}
+html header.hero .bar button:is(:hover,[aria-pressed=true]){background:var(--pale);color:var(--tone)}
+header.hero .search,header.hero #query{background:var(--bg);color:var(--ink);box-shadow:none}
+header.hero .search{border:1px solid var(--edge)}
+header.hero .search:focus-within{outline:2px solid var(--tone)}
+header.hero #go,html[data-course] .tabs button[aria-pressed=true]{color:white;background:var(--fill)}
+header.hero #go:hover{background:#194fc0}
+/* Programming lab */
+#app .topbar{min-height:52px}
+#app .topbar .btn-ghost,#app .progress-box .pill{color:var(--tone);background:var(--pale);border-color:var(--edge)}
+#app .timer.warn .timer-value{color:var(--amber)}
+#app .timer.danger .timer-value{color:var(--red)}
+#app .topbar-right:not(:has(> :not(.hidden))){display:none}
+#codeTheme{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0}
+[data-theme=dark] #codeTheme svg:first-child,[data-theme=light] #codeTheme svg:last-child{display:none}
+#app .logo svg{width:18px;height:18px}
+#app .topbar-left{flex:1 1 0}
+#app .brand{flex:none}
+#app .mode-btn{border-radius:13px}
+@media(max-width:900px){#app .topbar-left .brand{display:none}}
+@media(max-width:600px){#app .topbar-right {flex-wrap:wrap;gap:6px}}
+/* Narrow exam screens keep the timer and hand-in control visible. */
+.exam-layout > *, .questions-col, .q-card, .q-title, .q-head > :first-child{min-width:0}
+.q-title,.q-desc,.opt-btn,.question-text{overflow-wrap:anywhere}
+@media(max-width:850px){
+ html .header-inner{gap:8px;flex-wrap:wrap;padding:9px 12px}
+ .header-inner .brand{flex:1 1 0;min-width:0}
+ .header-inner .brand-text{min-width:0}
+ .header-inner .brand-text > *{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .header-inner .header-actions{flex:none;gap:6px;flex-wrap:wrap;max-width:100%}
+ .header-inner:has(.mode-pill:not(.hidden)) .brand-text{display:none}
+ .header-inner:has(.mode-pill:not(.hidden)) .brand{flex:none}
+ .header-inner:has(.mode-pill:not(.hidden)) .header-actions{flex:1;justify-content:flex-end}
+ .header-actions .mode-pill{display:none}
+ .header-actions .btn{white-space:nowrap;padding:6px 8px;font-size:12px}
+ html .brand-badge{width:34px;height:34px;flex:0 0 34px}
+ html .brand-badge svg{width:19px;height:19px}
+ .header-actions .timer-pill{padding:5px 7px}
+ .q-head{flex-wrap:wrap}
+ .q-card{scroll-margin-top:145px}
+}
+@media(max-width:480px){
+ .header-inner:has(#timerBox:not(.hidden)) #btnTopPractice{font-size:0;gap:0}
+ .header-inner:has(#timerBox:not(.hidden)) #btnTopPractice svg{width:16px;height:16px}
+ .header-inner .brand-text strong{font-size:14px}
+ .header-inner .brand-text span{font-size:11px}
+ .header-inner .header-actions{gap:5px}
+ #app .topbar-right{gap:4px}
+ #app .timer-label{display:none}
+ #app .timer-value{font-size:16px}
+ #app .progress-box .pill{padding:5px 7px;font-size:12px}
+ #app #btn-finish{padding:6px 8px;font-size:12px}
+}
+#app #btn-finish{box-shadow:none;color:white;background:#087854;border-color:transparent}
+#app #btn-finish:hover{background:#086248}
+#app .bank-summary-box{border-color:var(--line)}
+[data-course=c-exam][data-theme=dark] #app {
+ --amber:#ffd17f;--red:#ff9999;
+}
+[data-theme=dark] #app :is(.mode-btn,.bank-summary-box,.rules-details,.editor-pane,.editor-bar,.oj-pre,.oj-body pre,.oj-body code,.oj-body th,.stat,.result-table th,.dialog-head,.dialog-foot,.diff-pills,.bank-table th,.bank-table tbody tr:hover,.oj-table tbody tr:nth-child(even),.nav-item .num) {background:var(--bg);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] #app :is(.btn:not(.btn-primary,.btn-ghost),.table-wrapper,.oj-table tbody tr:nth-child(odd),.dialog-filters input,.dialog-filters select,.copy-btn,.pill-btn.active,.bank-table tbody tr.is-excluded,input[type=text]){background:var(--paper);color:var(--ink);border-color:var(--edge)}
+[data-theme=dark] #app :is(.mode-btn.active,.mode-btn:hover,.tab.active,.tab:hover,.btn-outline,.nav-item.active,.nav-item:hover,.oj-section h3,.rule-num,.tab-count,.cloud-chip,.icon-close:hover,.pill-btn:hover){background:var(--pale);color:var(--tone);border-color:var(--tone)}
+[data-theme=dark] #app :is(.oj-head h2,.pill-btn,.editor-bar .tip){color:var(--tone)}
+[data-theme=dark] #app .compiler-banner{background:var(--bg)}
+[data-theme=dark] #app .CodeMirror{background:#101723;color:#e4edff}
+[data-theme=dark] #app .CodeMirror-gutters{background:#152132;border-color:var(--line)}
+[data-theme=dark] #app .CodeMirror-cursor{border-color:#edf4ff}
+[data-theme=dark] #app .CodeMirror-selected{background:#345784}
+[data-theme=dark] #app .CodeMirror-linenumber{color:#9bafcf}
+[data-theme=dark] #app :is(.cm-keyword,.cm-atom){color:#d8a9ff}
+[data-theme=dark] #app :is(.cm-type,.cm-def,.cm-builtin){color:#84cdff}
+[data-theme=dark] #app :is(.cm-string,.cm-string-2){color:#91efbb}
+[data-theme=dark] #app :is(.cm-meta,.cm-comment){color:#9bafcf}
+[data-theme=dark] #app .cm-number{color:#fbd389}
+
+[data-theme=dark] #app .mode-btn.active {background:var(--pale);border-color:var(--tone)}
+[data-theme=dark] #app .CodeMirror-activeline-background{background:#203655}
+[data-theme=dark] #app .CodeMirror-matchingbracket{color:#72ffc0!important}
+@media(max-width:560px){
+  .meta-bar-actions {flex-wrap:wrap;gap:6px}
+  .meta-bar-actions .btn {white-space:nowrap;flex:1 0 auto}
+  .header-actions .theme-btn{width:32px;height:32px}
+}
+@media(max-width:365px){
+ .header-inner:has(#timerBox:not(.hidden)) .brand{flex-basis:28px}
+ .header-inner:has(#timerBox:not(.hidden)) .brand-badge{width:28px;height:28px;flex-basis:28px}
+ .header-inner .header-actions{gap:3px}
+ .header-actions .btn{padding:6px}
+ .header-inner:has(#timerBox:not(.hidden)) #btnTopPractice{padding:5px}
+}
+[data-theme=dark] #app .start-card .mode-btn.active{background:var(--pale);border-color:var(--tone)}
+[data-theme=dark] #app .oj-body :is([style*="color" i],font[color]){color:var(--ink)!important;background-color:transparent!important}
+[data-theme=dark] #app .oj-body [style*="background" i]{background-color:transparent!important}
+[data-theme=dark] #app .nav-item.active .num{background:var(--fill);color:white}
+[data-theme=dark] #app .compiler-banner.is-ready{background:#12332f;border-color:#2a7568}
+[data-theme=dark] #app .compiler-banner.is-error{background:#481f2c}
+[data-theme=dark] #app .compiler-banner.is-stub{background:#45311e}
+[data-theme=dark] #app .btn:not(.btn-primary,.btn-ghost):hover{color:var(--tone);background:var(--pale)}
+[data-theme=dark] #app input::placeholder{color:var(--sub)}
+html[data-theme=dark] :is(.sg-btn,.opt-key,.mode-pill){--brand:var(--tone)}
+html .brand svg,.portal-chip svg,.site-link svg{pointer-events:none}
+@supports not (color: light-dark(white,black)){
+ html:root[data-course]{--bg:#f5f7fb;--paper:#fff;--ink:#162641;--sub:#586981;--line:#e4eaf2;--tone:#2563df;--pale:#edf4ff;--edge:#bfd6fc}
+ html:root[data-theme=dark]{--bg:#101723;--paper:#192436;--ink:#edf4ff;--sub:#afbed3;--line:#2b3a50;--tone:#8ab6ff;--pale:#213859;--edge:#355685}
+}
+/* Group navigation */
+html nav.course-nav{display:flex;align-items:center;gap:5px;overflow-x:auto;min-width:0}
+.course-nav :is(a,button.course-switch){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;
+ background:none;border:none;padding:7px 12px;min-height:34px;border-radius:10px;
+ color:var(--sub);font:600 13px/1.4 var(--font-ui);text-decoration:none;white-space:nowrap;cursor:pointer
+}
+.course-nav svg{width:16px;height:16px;pointer-events:none}
+.course-nav .course-switch svg{width:13px;height:13px}
+.course-nav [aria-expanded=true] svg{transform:rotate(180deg)}
+.course-nav .course-home{color:var(--tone)}
+.course-nav :is(a:hover,button.course-switch:hover,button.current,button[aria-expanded=true],a[aria-current]){background:var(--pale);color:var(--tone)}
+.course-nav .course-menu{position:fixed;z-index:1100;min-width:174px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #10213b20;padding:6px}
+.course-nav .course-menu[hidden]{display:none}
+.course-nav .course-menu a{display:flex;justify-content:flex-start;gap:10px;padding:10px 12px}
+.course-nav .course-menu a svg{width:18px;height:18px;color:var(--tone)}
+body:has(>.portal-bar)>.portal-bar{position:relative;z-index:10}
+@media(max-width:650px){
+ html nav.course-nav{gap:2px;width:100%;justify-content:space-between}
+ .course-nav :is(a.course-home,button.course-switch){font-size:13px;padding:7px 6px;gap:3px}
+ .course-nav .course-home svg{display:none}
+ #app .course-nav :is(a.course-home,button.course-switch){padding:6px 3px}
+}
+@media(max-width:375px){
+ .course-nav :is(a.course-home,button.course-switch){padding-inline:3px;font-size:12px}
+ #app .course-nav button.course-switch svg{display:none}
+}
