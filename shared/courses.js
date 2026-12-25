@@ -113,23 +113,6 @@ window.addEventListener('pageshow', event => {
   } catch {}
 });
 if (!course) {
-  const picker = document.querySelector('.layout-picker');
-  for (const button of picker.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(layout === button.dataset.layout));
-    button.onclick = () => {
-      if (layout === button.dataset.layout) return;
-      try { localStorage.setItem('studydesk_layout', button.dataset.layout); }
-      catch { alert('请允许浏览器保存站点数据后再切换风格。'); return; }
-      location.reload();
-    };
-  }
-  if (layout === 'cards') {
-    const source = document.getElementById('cardsLayout').content;
-    for (const tag of ['header', '.hero', 'main']) document.querySelector(tag).replaceWith(source.querySelector(tag));
-    document.querySelector('.wrap').append(source.querySelector('footer'));
-    document.title = '期末八科备考总站';
-    return;
-  }
   const symbols = [
     'M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 14l3-7 3 7m-5-2h4',
     'M6 6l-4 6 4 6m12-12 4 6-4 6M14.5 9a3 3 0 0 0-5.5 1.7v2.6a3 3 0 0 0 5.5 1.7',
@@ -161,7 +144,7 @@ if (!course) {
 
     </dialog>`).join('');
   grid.querySelectorAll('.group-tile').forEach(tile=>{
-    const panel = document.getElementById(tile.getAttribute('aria-controls'));
+    const panel = tile.nextElementSibling;
     tile.addEventListener('click',()=>panel.showModal());
     panel.querySelector('.dismiss').addEventListener('click',()=>panel.close());
     panel.addEventListener('click',event=>{
@@ -170,6 +153,39 @@ if (!course) {
       if(event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom)panel.close();
     });
   });
+  const toggle = document.getElementById('layoutToggle');
+  const template = document.getElementById('cardsLayout').content;
+  const parts = ['.brand','.hero','main'].map(selector => ({
+    cards: template.querySelector(selector), groups: document.querySelector(selector)
+  }));
+  const footer = template.querySelector('footer');
+  function render(next) {
+    const cards = next === 'cards';
+    document.getElementById('cardsCss').media = cards ? 'all' : 'not all';
+    document.getElementById('groupsCss').media = cards ? 'not all' : 'all';
+    for (const pair of parts) {
+      if (!pair[next].isConnected) pair[cards ? 'groups' : 'cards'].replaceWith(pair[next]);
+    }
+    if (cards) document.querySelector('.wrap').append(footer);
+    else footer.remove();
+    document.title = cards ? '期末八科备考总站' : '我的科目 · 期末备考台';
+    toggle.title = cards ? '切换为四宫格' : '切换为八科卡片';
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.innerHTML = icon(cards ? 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' : 'M2 5h4v5H2zM10 5h4v5h-4zM18 5h4v5h-4zM2 14h4v5H2zM10 14h4v5h-4zM18 14h4v5h-4z');
+    layout = next;
+    window.dispatchEvent(new Event('layoutchange'));
+  }
+  render(layout);
+  toggle.onclick = () => {
+    const next = layout === 'cards' ? 'groups' : 'cards';
+    const update = () => {
+      render(next);
+      try { localStorage.setItem('studydesk_layout',next); } catch {}
+    };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(update);
+    } else update();
+  };
   return;
 }
 const nav = document.querySelector('.course-nav');
