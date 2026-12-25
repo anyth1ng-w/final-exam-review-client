@@ -16,7 +16,19 @@
   <title>我的科目 · 期末备考台</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <!-- 零外链 CDN，纯原生轻量响应式样式，支持浅色/深色自动与手动切换 -->
-  <link rel="stylesheet" href="./home.css">
+  <link rel="stylesheet" href="./cards.css" id="layoutCss">
+  <script>
+    try {
+      if (localStorage.getItem('studydesk_layout') === 'groups') document.getElementById('layoutCss').href='./home.css';
+    } catch {}
+  </script>
+  <style>
+    .layout-picker{display:flex;justify-content:center;gap:3px;padding:4px;width:fit-content;margin:0 auto 18px;background:var(--surface-soft);border:1px solid var(--border);border-radius:14px}
+    .layout-picker button{display:flex;gap:7px;align-items:center;line-height:1.5;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink-muted);border:0;border-radius:10px;padding:9px 16px;background:transparent;cursor:pointer}
+    .layout-picker button:hover{color:var(--ink)}
+    .layout-picker [aria-pressed=true]{background:var(--surface);color:var(--primary);box-shadow:0 1px 5px #152f5820}
+    .layout-picker button:focus-visible{outline:2px solid var(--primary)}
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -51,7 +63,11 @@
 </g></svg>
     </section>
 
-        <!-- 学习计划小部件：支持直接拖入文件导入与当前时段前 3 条任务速勾 -->
+        <div class="layout-picker" role="group" aria-label="界面风格">
+      <button type="button" data-layout="cards"><svg width="18" height="16" fill="currentColor" aria-hidden="true"><path d="M0 1h3v6H0zm5 0h3v6H5zm5 0h3v6h-3zm5 0h3v6h-3zM0 9h3v6H0zm5 0h3v6H5zm5 0h3v6h-3zm5 0h3v6h-3z"/></svg>八科卡片</button>
+      <button type="button" data-layout="groups"><svg width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/></svg>四宫格</button>
+    </div>
+    <!-- 学习计划小部件：支持直接拖入文件导入与当前时段前 3 条任务速勾 -->
     <section id="planWidget" class="plan-widget is-empty" aria-label="学习计划概览"></section>
     <input
       type="file"
@@ -60,6 +76,162 @@
       accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json"
     />
     <main class="cards" aria-label="科目入口"></main>
+    <template id="cardsLayout">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" src="./favicon.ico" alt="备考台图标" width="42" height="42" />
+        <div class="brand-text">
+          <strong>期末八科备考总站</strong>
+          <span>进度存本机</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="theme-btn" id="backupBtn" aria-label="全站数据备份" title="全站数据备份">
+          💾<span class="dot hidden" id="backupDot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="theme-btn" id="portalThemeBtn" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">🌙</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>期末八科备考总站</h1>
+      <p>打开即练 · 进度保存在当前浏览器</p>
+      <p class="backup-tip hidden" id="backupStaleTip">有新进度还没备份，点 💾 导出一份更安心</p>
+    </section>
+    <main class="cards" aria-label="科目入口">
+      <!-- 卡片 1：英语口语 -->
+      <a class="subject-card english" href="./english/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">🎙️</div>
+          <span class="status-pill" id="eng-pill">待开始</span>
+        </div>
+        <div>
+          <h2>英语口语</h2>
+          <p class="card-desc">50 朗读 · 60 翻译 · 30s 模拟</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="eng-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 2：英语笔试 -->
+      <a class="subject-card eng-written" href="./english-written/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📝</div>
+          <span class="status-pill" id="ew-pill">动态出卷</span>
+        </div>
+        <div>
+          <h2>英语笔试</h2>
+          <p class="card-desc">动态 100 分卷 · 6 大专项</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="ew-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 3：C 语言笔试 -->
+      <a class="subject-card c-written" href="./c-written/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📘</div>
+          <span class="status-pill" id="cw-pill">动态出卷</span>
+        </div>
+        <div>
+          <h2>C 语言笔试</h2>
+          <p class="card-desc">动态出卷 · GCC 核验</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="cw-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 4：C 语言上机 -->
+      <a class="subject-card cexam" href="./c-exam/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">💻</div>
+          <span class="status-pill" id="c-pill">367 题全库</span>
+        </div>
+        <div>
+          <h2>C 语言上机</h2>
+          <p class="card-desc">367 题 · 浏览器真编译</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="c-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 5：心理健康 -->
+      <a class="subject-card psychology" href="./psychology/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">🧠</div>
+          <span class="status-pill" id="psy-pill">200 题</span>
+        </div>
+        <div>
+          <h2>心理健康</h2>
+          <p class="card-desc">章节练习 · 随机组卷 · 错题重练</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="psy-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 6：思想文化素养 -->
+      <a class="subject-card culture" href="./culture/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">📖</div>
+          <span class="status-pill" id="culture-pill">567 道题</span>
+        </div>
+        <div>
+          <h2>思想文化素养</h2>
+          <p class="card-desc">567 题 · 80 分模考</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="culture-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 7：军事速查 -->
+      <a class="subject-card military" href="./military/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">🧭</div>
+          <span class="status-pill" id="mil-pill">234 题速查</span>
+        </div>
+        <div>
+          <h2>军事速查</h2>
+          <p class="card-desc">234 题秒搜 · PDF 页码</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="mil-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+
+      <!-- 卡片 8：高等数学 -->
+      <a class="subject-card math" href="./math/">
+        <div class="card-top">
+          <div class="card-icon" aria-hidden="true">∫</div>
+          <span class="status-pill" id="math-pill">纯随机出卷</span>
+        </div>
+        <div>
+          <h2>高等数学</h2>
+          <p class="card-desc">上册 6 章 · 随机造题</p>
+        </div>
+        <div class="card-stats">
+          <span class="stat-note" id="math-stat">读取中…</span>
+          <span class="enter-btn">进入 →</span>
+        </div>
+      </a>
+    </main>
+
+    <footer class="footer">
+      期末八科备考总站 · 进度仅存当前浏览器 · 💾 可一键备份
+    </footer>
+    </template>
     <script src="./shared/courses.js"></script>
 
     
@@ -79,7 +251,7 @@
         const dark = theme ? theme === "dark" : isSysDark;
         if (meta) meta.content = (theme === "dark" || theme === "light") ? theme : "light dark";
         if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
-        else document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.dataset.theme = dark ? "dark" : "light";
         themeBtn.innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11z"/></svg>';
         themeBtn.setAttribute("title", dark ? "切换为浅色模式" : "切换为深色模式");
       }
@@ -91,6 +263,9 @@
         if (saved === "dark" || saved === "light") initialTheme = saved;
       } catch (e) {}
       applyTheme(initialTheme);
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        try { if (!localStorage.getItem(THEME_KEY)) applyTheme(null); } catch {}
+      });
 
       themeBtn.addEventListener("click", function () {
         let cur = null;

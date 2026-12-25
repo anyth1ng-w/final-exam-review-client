@@ -103,7 +103,33 @@ const groups = [
 const icon = d => '<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+d+'"/></svg>';
 const url = item => item.dir + '/' + (item.view ? '?view='+item.view : '');
 const course = document.documentElement.dataset.course;
+let layout = 'cards';
+try { if (localStorage.getItem('studydesk_layout') === 'groups') layout = 'groups'; } catch {}
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  try {
+    const saved = localStorage.getItem('studydesk_layout') === 'groups' ? 'groups' : 'cards';
+    if (saved !== layout) location.reload();
+  } catch {}
+});
 if (!course) {
+  const picker = document.querySelector('.layout-picker');
+  for (const button of picker.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(layout === button.dataset.layout));
+    button.onclick = () => {
+      if (layout === button.dataset.layout) return;
+      try { localStorage.setItem('studydesk_layout', button.dataset.layout); }
+      catch { alert('请允许浏览器保存站点数据后再切换风格。'); return; }
+      location.reload();
+    };
+  }
+  if (layout === 'cards') {
+    const source = document.getElementById('cardsLayout').content;
+    for (const tag of ['header', '.hero', 'main']) document.querySelector(tag).replaceWith(source.querySelector(tag));
+    document.querySelector('.wrap').append(source.querySelector('footer'));
+    document.title = '期末八科备考总站';
+    return;
+  }
   const symbols = [
     'M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 14l3-7 3 7m-5-2h4',
     'M6 6l-4 6 4 6m12-12 4 6-4 6M14.5 9a3 3 0 0 0-5.5 1.7v2.6a3 3 0 0 0 5.5 1.7',
@@ -147,6 +173,14 @@ if (!course) {
   return;
 }
 const nav = document.querySelector('.course-nav');
+if (layout === 'cards') {
+  const symbols = ['🎙️','📝','📋','💻','🧠','📚','🛡️','📐'];
+  const items = groups.flatMap(g => g.items).filter(item => item.key);
+  nav.classList.add('direct-links');
+  nav.innerHTML = '<a href="../index.html">← 总站</a><a href="../plan/index.html">📅 学习计划</a>' +
+    items.map((item,i) => '<a href="../'+url(item)+'"'+(item.dir===course?' aria-current="page"':'')+'>'+symbols[i]+' '+(item.dir==='math'?'高等数学':item.title)+'</a>').join('');
+  return;
+}
 const view = new URLSearchParams(location.search).get('view');
 nav.innerHTML = '<a class="course-home" href="../index.html">'+icon('M20 12H4m7-7-7 7 7 7')+'首页</a><a class="course-home" href="../plan/index.html">学习计划</a>' +
   groups.map((group,i) => `
