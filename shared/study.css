@@ -218,3 +218,5 @@ body:has(>.portal-bar)>.portal-bar{position:relative;z-index:10}
  .course-nav :is(a.course-home,button.course-switch){padding-inline:3px;font-size:12px}
  #app .course-nav button.course-switch svg{display:none}
 }
+
+@media(max-width:520px){html nav.course-nav{flex-wrap:wrap;row-gap:3px;height:auto}}

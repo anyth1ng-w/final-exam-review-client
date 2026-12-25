@@ -148,7 +148,7 @@ if (!course) {
 }
 const nav = document.querySelector('.course-nav');
 const view = new URLSearchParams(location.search).get('view');
-nav.innerHTML = '<a class="course-home" href="../index.html">'+icon('M20 12H4m7-7-7 7 7 7')+'首页</a>' +
+nav.innerHTML = '<a class="course-home" href="../index.html">'+icon('M20 12H4m7-7-7 7 7 7')+'首页</a><a class="course-home" href="../plan/index.html">学习计划</a>' +
   groups.map((group,i) => `
     <button type="button" class="course-switch${group.items.some(item=>item.dir===course)?' current':''}" aria-controls="course-menu-${i}" aria-expanded="false">
       ${group.title}${icon('M6 9l6 6 6-6')}

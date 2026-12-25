@@ -27,6 +27,9 @@
           <strong>期末备考台</strong>
         </div>
       </div>
+              <button type="button" class="theme-btn" id="backupBtn" aria-label="全站数据备份" title="全站数据备份">
+          💾<span class="dot hidden" id="backupDot" aria-hidden="true"></span>
+        </button>
       <button type="button" class="theme-btn" id="portalThemeBtn" aria-label="切换浅色/深色主题" title="切换浅色/深色主题">🌙</button>
     </header>
 
@@ -48,6 +51,14 @@
 </g></svg>
     </section>
 
+        <!-- 学习计划小部件：支持直接拖入文件导入与当前时段前 3 条任务速勾 -->
+    <section id="planWidget" class="plan-widget is-empty" aria-label="学习计划概览"></section>
+    <input
+      type="file"
+      id="planFileInput"
+      class="sr-only"
+      accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json"
+    />
     <main class="cards" aria-label="科目入口"></main>
     <script src="./shared/courses.js"></script>
 
@@ -388,5 +399,28 @@
       }
     })();
   </script>
+  <!-- 数据备份原生模态框 -->
+  <dialog id="backupDialog" class="portal-dialog" closedby="any" aria-labelledby="backupDialogTitle">
+    <div class="pd-head">
+      <h1 id="backupDialogTitle">数据备份</h1>
+      <button type="button" class="pd-close" id="btnCloseBackupDlg" aria-label="关闭弹窗">✕</button>
+    </div>
+    <p class="pd-desc">所有刷题与学习计划进度都自动存在当前浏览器。<br />换设备或清缓存前，请先导出一份备份文件。</p>
+    <div class="pd-meta" id="backupMetaBox"></div>
+    <div class="pd-warn hidden" id="backupFileWarn">
+      ⚠️ 本地文件打开，和线上网址的数据不互通。
+    </div>
+    <div class="pd-actions">
+      <button type="button" class="pd-btn-primary" id="btnExportAllBackup" autofocus>📤 导出全站备份</button>
+      <button type="button" class="pd-btn-secondary" id="btnImportAllBackup">📥 从备份恢复</button>
+    </div>
+    <input type="file" id="backupImportFile" class="sr-only" accept=".json,application/json" />
+  </dialog>
+
+  <div class="portal-toast hidden" id="portalToast" role="status" aria-live="polite"></div>
+
+  <script src="./plan/plan-core.js"></script>
+  <script src="./shared/site-backup.js"></script>
+  <script src="./shared/home-plan.js"></script>
 </body>
 </html>
